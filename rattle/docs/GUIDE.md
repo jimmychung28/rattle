@@ -68,7 +68,7 @@ The text within a clause's braces is an AnTT proposition, and it never runs. AnT
 - **Your types and constants**: `types` has the AnTT definitions that the compiler generates for them, such as `types.LIMIT`.
 - **A prelude**: [Common definitions](../compiler/proving/statements/README.md#the-prelude) for numbers, lists and logic are always available, and [`ghost { from .. use .. };`](REFERENCE.md#imports) imports more.
 
-Clauses work with mathematical values, so a `u8` is a natural number and a `Vec` is a list. We write `≡` for equality, `×` for "and", `⊎` for "or" and `→` for "implies". Signed integers have type `ℤ` and their own operators, as in `x <ℤ pos 100`.
+Clauses work with mathematical values, so a `u8` is a natural number and a `Vec` is a list. We write `≡` for equality, `×` for "and", `⊎` for "or" and `→` for "implies". Signed integers have type `ℤ` and their own operators, as in `x <ℤ pos 100`. As in Rust, a local with no type but an untyped literal's is an `i32`, so write `for i in 0..8u32` if a clause or an invariant takes `i` for a natural number.
 
 Here is `larger`, from the crate's [`specs/Lib.antt`](../tests/programs/separate/a/specs/Lib.antt).
 
