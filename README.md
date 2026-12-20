@@ -5,6 +5,40 @@ Research preview. Not maintained and not accepting contributions.
 > [!WARNING]
 > Rattle is not security audited, so it should not be used for deployment or verification of untrusted or malicious code.
 
+## This fork
+
+This is a fork of [anthropics/rattle](https://github.com/anthropics/rattle). Everything outside this section is upstream's text.
+
+It makes one change: clearer errors for a signed integer where a natural number is expected.
+
+As in Rust, a local with no type but an untyped literal's is an `i32`, and clauses and invariants see an `i32` as a `ℤ`. So the invariant `now.i ≤ 8` on the loop `for i in 0..8` used to fail with only this message:
+
+```
+error: expected type `ℕ`, but this has type `ℤ`
+```
+
+It now says what to write:
+
+```
+error: this is a signed integer, which is a `ℤ`, where a natural number is expected
+ --> proofs/Invariants.antt:6:30
+  |
+6 | f = record { loop-i = λ now. now.i ≤ 8 }
+  |                              ^^^^^
+    for a signed integer, use the operators of `ℤ`, as in `x <ℤ pos 5` and `x +ℤ pos 1`
+    for a natural number, give its literal a type, as in `for i in 0..8u32` and `let mut i = 0u32`, since an untyped literal makes an `i32`
+```
+
+A bare numeral among signed integers, as in `a <ℤ 5`, now gets one line too:
+
+```
+error: a numeral is a natural number; among signed integers, write `pos 5` for 5 and `pos 0 -ℤ pos 5` for -5
+```
+
+The change is in [`unkept.rt`](rattle/compiler/proving/prover/src/contracts/unkept.rt), with its cases in [`advice.sh`](rattle/tests/prover/advice.sh). [The guide](rattle/docs/GUIDE.md) and [the `rattle` skill](skills/rattle/SKILL.md) now state the rule about untyped literals.
+
+It was checked with a compiler rebuilt from this source. The changed function passes a trial against the compiler's own proofs, and the 106 tests under `//tests/prover/...` pass. The full test suite and `//compiler:proved` have not been run.
+
 Rattle is a Rust-like, dependently-typed language with the following goals:
 
 - **Correctness**: Rattle enables end-to-end verification of general-purpose programs, all the way down to their executable's bytes running on the target processor. It includes memory safety by default but scales up to functional correctness proofs of large systems, and it clearly states its assumptions on its environment.
